@@ -30,4 +30,4 @@ Aplicación web de registro de usuarios desarrollada en **PHP** con envío de co
 - **Restaurar respaldo en FreeDB:**
   ```bash
   mysql -h sql.freedb.tech -P 3306 -u TU_USUARIO_FREEDB -p TU_BD_FREEDB < respaldo.sql
-  ```
+  
