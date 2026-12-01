@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    container_name: php_apache_servidor
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    restart: always
+
+  db:
+    image: mysql:8.0
+    container_name: mysql_servidor
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: registros_web
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: always
+
+volumes:
+  db_data:

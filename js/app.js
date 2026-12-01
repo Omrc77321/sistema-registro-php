@@ -1,0 +1,13 @@
+const form=document.getElementById("registro-form"),tabla=document.getElementById("tabla-registros"),cancelar=document.getElementById("cancelar-edicion");
+const toast=m=>M.toast({html:m});
+function limpiar(){form.reset();document.getElementById("registro-id").value="";document.getElementById("form-title").textContent="Crear nuevo registro";document.getElementById("submit-text").textContent="Guardar registro";cancelar.style.display="none";M.updateTextFields();}
+async function post(url,data){const r=await fetch(url,{method:"POST",body:data});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.mensaje||"Error");return j;}
+form.addEventListener("submit",async e=>{e.preventDefault();if(!form.checkValidity()){toast("Completa correctamente los campos obligatorios.");return;}try{toast((await post("guardar.php",new FormData(form))).mensaje);limpiar();setTimeout(()=>location.reload(),500);}catch(x){toast(x.message);}});
+tabla.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+if(b.classList.contains("editar")){document.getElementById("registro-id").value=b.dataset.id;document.getElementById("nombre").value=b.dataset.nombre;document.getElementById("correo").value=b.dataset.correo;document.getElementById("telefono").value=b.dataset.telefono;document.getElementById("ciudad").value=b.dataset.ciudad;document.getElementById("form-title").textContent="Editar registro";document.getElementById("submit-text").textContent="Actualizar registro";cancelar.style.display="inline-block";M.updateTextFields();document.getElementById("registro").scrollIntoView({behavior:"smooth"});}
+if(b.classList.contains("eliminar")&&confirm("¿Deseas eliminar este registro?")){const d=new FormData();d.append("id",b.dataset.id);try{toast((await post("eliminar.php",d)).mensaje);setTimeout(()=>location.reload(),500);}catch(x){toast(x.message);}}
+if(b.classList.contains("enviar")&&confirm("¿Deseas enviar este registro por correo?")){b.disabled=true;const d=new FormData();d.append("id",b.dataset.id);try{toast((await post("correo.php",d)).mensaje);}catch(x){toast(x.message);}finally{b.disabled=false;}}
+});
+cancelar.addEventListener("click",limpiar);
+document.getElementById("borrar-todos").addEventListener("click",async()=>{if(!confirm("¿Seguro que deseas eliminar todos los registros?"))return;try{toast((await post("eliminar_todos.php",new FormData())).mensaje);setTimeout(()=>location.reload(),500);}catch(x){toast(x.message);}});
+document.addEventListener("DOMContentLoaded",()=>M.Sidenav.init(document.querySelectorAll(".sidenav")));
